@@ -69,7 +69,7 @@
       <div class="meta-light" id="siteNameDisp">স্ট্যাটাস: ঠিকাদার সিলেক্ট করুন</div>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-      <select id="globalLangSel" style="width:auto; padding:5px 7px; font-size:12px;" onchange="changeGlobalLang(this.value)">
+      <select id="globalLangSel" style="width:auto; padding:5px 7px; font-size:12px;" onchange="setGlobalLang(this.value)">
         <option value="bn">🌐 বাংলা</option>
         <option value="hi">🌐 हिन्दी</option>
         <option value="en">🌐 English</option>
@@ -157,7 +157,7 @@ const LANG_DICT = {
 const savedMetaV3 = localStorage.getItem('contractor_meta_v3');
 const savedMetaV2 = localStorage.getItem('contractor_meta_v2');
 let ownerMeta = JSON.parse(savedMetaV3 || savedMetaV2 || '{"selected":false,"locked":false,"name":"ঠিকাদার","site":"নির্মাণ সাইট","globalLang":"bn"}');
-if (!ownerMeta.globalLang) ownerMeta.globalLang = 'bn';
+if (!LANG_DICT[ownerMeta.globalLang]) ownerMeta.globalLang = 'bn';
 
 let profiles = JSON.parse(localStorage.getItem('profile_cards_v3') || '[]');
 if ((!Array.isArray(profiles) || profiles.length === 0) && localStorage.getItem('profile_cards_permanent_guard')) {
@@ -168,8 +168,8 @@ const daysList = ['1','2','3','4','5','6','7','8','9','10','11','12','13','14','
 let openProfileId = null;
 const popupState = {};
 
-function getGlobalT() { return LANG_DICT[ownerMeta.globalLang || 'bn'] || LANG_DICT.bn; }
-function getCardT(lang) { return LANG_DICT[lang || ownerMeta.globalLang || 'bn'] || getGlobalT(); }
+function getGlobalT() { return LANG_DICT[ownerMeta.globalLang] || LANG_DICT.bn; }
+function getCardT(lang) { return LANG_DICT[lang] || getGlobalT(); }
 
 function save() {
   const payload = JSON.stringify(profiles);
@@ -181,7 +181,12 @@ function save() {
   syncAutoId(); render();
 }
 
-function changeGlobalLang(langCode) { ownerMeta.globalLang = langCode || 'bn'; save(); }
+function setGlobalLang(langCode) {
+  ownerMeta.globalLang = LANG_DICT[langCode] ? langCode : 'bn';
+  document.documentElement.lang = ownerMeta.globalLang;
+  save();
+}
+
 function canContractorEdit() { return Boolean(ownerMeta.selected && !ownerMeta.locked); }
 
 function selectContractorProfile() {
@@ -415,7 +420,9 @@ function importData() {
 
 function applyGlobalUiText() {
   const gt = getGlobalT();
+  document.documentElement.lang = ownerMeta.globalLang || 'bn';
   document.getElementById('globalLangSel').value = ownerMeta.globalLang || 'bn';
+  document.getElementById('pLang').value = ownerMeta.globalLang || 'bn';
   document.getElementById('btnContractorPick').innerText = gt.contractorLbl;
   document.getElementById('newProfTitle').innerText = gt.newProfTitle;
   document.getElementById('btnAddProf').innerText = gt.addProfBtn;
